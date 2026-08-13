@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Riwayat{% endblock %}
+{% block page_title %}Riwayat Pemeriksaan{% endblock %}
+{% block nav_history %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h5 class="fw-bold mb-1">Riwayat Pemeriksaan</h5>
+    <p class="text-muted small mb-0">Semua hasil pemeriksaan kesehatan yang pernah kamu lakukan.</p>
+  </div>
+  <select class="form-select" id="filterDisease" style="width:auto;">
+    <option value="all">Semua Jenis</option>
+    <option value="diabetes">Diabetes</option>
+    <option value="heart">Jantung</option>
+    <option value="obesity">Obesitas</option>
+    <option value="hypertension">Hipertensi</option>
+  </select>
+</div>
+
+<div id="historyLoading">
+  <div class="skeleton mb-2" style="height:60px;"></div>
+  <div class="skeleton mb-2" style="height:60px;"></div>
+  <div class="skeleton mb-2" style="height:60px;"></div>
+</div>
+
+<div class="card-surface" style="display:none;" id="historyTableWrap">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr class="text-muted small text-uppercase">
+          <th class="ps-4">Tanggal</th>
+          <th>Jenis Pemeriksaan</th>
+          <th>Hasil</th>
+          <th>Probability</th>
+          <th>Risk Level</th>
+          <th class="pe-4 text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="historyTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="historyEmpty" class="text-center text-muted py-5" style="display:none;">
+  <i class="bi bi-clock-history fs-1 d-block mb-2"></i>
+  Belum ada riwayat pemeriksaan.
+  <a href="/health" style="color:var(--c-primary);">Mulai cek sekarang</a>.
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

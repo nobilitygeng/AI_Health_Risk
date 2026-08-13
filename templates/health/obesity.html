@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Cek Obesitas{% endblock %}
+{% block page_title %}Cek Kesehatan · Obesitas{% endblock %}
+{% block nav_check %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/health-form.css') }}">{% endblock %}
+
+{% block content %}
+<a href="/health" class="text-muted small mb-3 d-inline-block"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+
+<div class="card-surface p-4 p-lg-5" style="max-width:720px;">
+  <div class="section-eyebrow">Obesitas</div>
+  <h5 class="fw-bold mb-1">Form Pemeriksaan Kategori Berat Badan</h5>
+  <p class="text-muted small mb-4">Hasil berupa salah satu dari 4 kategori: Underweight, Normal weight, Overweight, atau Obese.</p>
+
+  <div id="obesityApiError" style="display:none;" class="mb-3"></div>
+
+  <form id="obesityForm" novalidate>
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="o_age">Usia</label>
+        <input type="number" class="form-control" id="o_age" name="Age" min="1" max="120" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="o_gender">Jenis Kelamin</label>
+        <select class="form-select" id="o_gender" name="Gender" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="Male">Laki-laki</option>
+          <option value="Female">Perempuan</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="o_height">Tinggi Badan (cm)</label>
+        <input type="number" step="0.1" class="form-control" id="o_height" name="Height" min="100" max="250" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="o_weight">Berat Badan (kg)</label>
+        <input type="number" step="0.1" class="form-control" id="o_weight" name="Weight" min="20" max="300" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="o_bmi">BMI</label>
+        <input type="number" step="0.1" class="form-control" id="o_bmi" name="BMI" min="10" max="80" required>
+        <div class="helper-text">Isi manual, atau biarkan sistem menghitung dari tinggi &amp; berat.</div>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="o_activity">Tingkat Aktivitas Fisik</label>
+        <select class="form-select" id="o_activity" name="PhysicalActivityLevel" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="1">Sangat rendah</option>
+          <option value="2">Rendah</option>
+          <option value="3">Sedang</option>
+          <option value="4">Tinggi</option>
+          <option value="5">Sangat tinggi</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary-custom w-100 mt-2" id="obesitySubmitBtn">
+      <i class="bi bi-magic me-1"></i> Prediksi Sekarang
+    </button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+<script>
+// Auto-calculate BMI as a convenience — user can still override it manually.
+const heightInput = document.getElementById('o_height');
+const weightInput = document.getElementById('o_weight');
+const bmiInput = document.getElementById('o_bmi');
+function autoCalcBmi() {
+  const h = parseFloat(heightInput.value);
+  const w = parseFloat(weightInput.value);
+  if (h > 0 && w > 0) {
+    bmiInput.value = (w / Math.pow(h / 100, 2)).toFixed(1);
+  }
+}
+heightInput.addEventListener('input', autoCalcBmi);
+weightInput.addEventListener('input', autoCalcBmi);
+
+document.getElementById('obesityForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const errBox = document.getElementById('obesityApiError');
+  clearApiError(errBox);
+  if (!validateRequiredFields(form)) return;
+
+  const numericFields = ['Age', 'Height', 'Weight', 'BMI', 'PhysicalActivityLevel'];
+  const payload = collectFormData(form, numericFields);
+
+  const btn = document.getElementById('obesitySubmitBtn');
+  setSubmitLoading(btn, true);
+  try {
+    const result = await postPrediction('/api/predict/obesity', payload);
+    stashResult(result, 'Obesitas');
+    window.location.href = '/result';
+  } catch (err) {
+    showApiError(errBox, err.message, 'Prediksi gagal diproses.');
+  } finally {
+    setSubmitLoading(btn, false);
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Cek Diabetes{% endblock %}
+{% block page_title %}Cek Kesehatan · Diabetes{% endblock %}
+{% block nav_check %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/health-form.css') }}">{% endblock %}
+
+{% block content %}
+<a href="/health" class="text-muted small mb-3 d-inline-block"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+
+<div class="card-surface p-4 p-lg-5" style="max-width:720px;">
+  <div class="section-eyebrow">Diabetes</div>
+  <h5 class="fw-bold mb-1">Form Pemeriksaan Diabetes</h5>
+  <p class="text-muted small mb-4">Isi data berikut untuk memprediksi risiko diabetes.</p>
+
+  <div id="diabetesApiError" style="display:none;" class="mb-3"></div>
+
+  <form id="diabetesForm" novalidate>
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="d_age">Usia</label>
+        <input type="number" class="form-control" id="d_age" name="age" min="0" max="120" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="d_gender">Jenis Kelamin</label>
+        <select class="form-select" id="d_gender" name="gender" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="Male">Laki-laki</option>
+          <option value="Female">Perempuan</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="d_bmi">BMI</label>
+        <input type="number" step="0.1" class="form-control" id="d_bmi" name="bmi" min="10" max="80" required>
+        <div class="helper-text">Berat (kg) ÷ Tinggi² (m).</div>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="d_smoking">Riwayat Merokok</label>
+        <select class="form-select" id="d_smoking" name="smoking_history" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="never">Tidak pernah</option>
+          <option value="former">Mantan perokok</option>
+          <option value="current">Perokok aktif</option>
+          <option value="not current">Berhenti (baru-baru ini)</option>
+          <option value="ever">Pernah merokok</option>
+          <option value="No Info">Tidak tahu</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="d_hba1c">Kadar HbA1c (%)</label>
+        <input type="number" step="0.1" class="form-control" id="d_hba1c" name="HbA1c_level" min="3" max="20" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="d_glucose">Kadar Gula Darah (mg/dL)</label>
+        <input type="number" class="form-control" id="d_glucose" name="blood_glucose_level" min="50" max="500" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req d-block">Riwayat Hipertensi</label>
+        <div class="btn-group w-100" role="group">
+          <input type="radio" class="btn-check" name="hypertension" id="d_htn_0" value="0" required>
+          <label class="btn btn-outline-secondary" for="d_htn_0">Tidak</label>
+          <input type="radio" class="btn-check" name="hypertension" id="d_htn_1" value="1">
+          <label class="btn btn-outline-secondary" for="d_htn_1">Ya</label>
+        </div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req d-block">Riwayat Penyakit Jantung</label>
+        <div class="btn-group w-100" role="group">
+          <input type="radio" class="btn-check" name="heart_disease" id="d_hd_0" value="0" required>
+          <label class="btn btn-outline-secondary" for="d_hd_0">Tidak</label>
+          <input type="radio" class="btn-check" name="heart_disease" id="d_hd_1" value="1">
+          <label class="btn btn-outline-secondary" for="d_hd_1">Ya</label>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary-custom w-100 mt-2" id="diabetesSubmitBtn">
+      <i class="bi bi-magic me-1"></i> Prediksi Sekarang
+    </button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+<script>
+document.getElementById('diabetesForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const errBox = document.getElementById('diabetesApiError');
+  clearApiError(errBox);
+  if (!validateRequiredFields(form)) return;
+
+  const numericFields = ['age', 'hypertension', 'heart_disease', 'bmi', 'HbA1c_level', 'blood_glucose_level'];
+  const payload = collectFormData(form, numericFields);
+
+  const btn = document.getElementById('diabetesSubmitBtn');
+  setSubmitLoading(btn, true);
+  try {
+    const result = await postPrediction('/api/predict/diabetes', payload);
+    stashResult(result, 'Diabetes');
+    window.location.href = '/result';
+  } catch (err) {
+    showApiError(errBox, err.message, 'Prediksi gagal diproses.');
+  } finally {
+    setSubmitLoading(btn, false);
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{
+    "model_name": "diabetes_risk_random_forest",
+    "target": "diabetes",
+    "features": [
+        "age",
+        "hypertension",
+        "heart_disease",
+        "bmi",
+        "HbA1c_level",
+        "blood_glucose_level",
+        "gender",
+        "smoking_history"
+    ],
+    "numerical_features": [
+        "age",
+        "hypertension",
+        "heart_disease",
+        "bmi",
+        "HbA1c_level",
+        "blood_glucose_level"
+    ],
+    "categorical_features": [
+        "gender",
+        "smoking_history"
+    ],
+    "dropped_features": [],
+    "model_type": "RandomForestClassifier",
+    "framework": "scikit-learn",
+    "sklearn_version": "1.8.0",
+    "train_size": 76916,
+    "test_size": 19230,
+    "accuracy": 0.9104004160166407,
+    "precision": 0.4955342375124049,
+    "recall": 0.8832547169811321,
+    "f1_score": 0.6348802712439076,
+    "roc_auc": 0.9742889017778935,
+    "model_size_mb": 3.236431121826172,
+    "total_nodes": 109186,
+    "random_forest_parameters": {
+        "n_estimators": 150,
+        "max_depth": 12,
+        "min_samples_split": 5,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "class_weight": "balanced"
+    },
+    "label_mapping": {
+        "0": "Tidak Diabetes",
+        "1": "Diabetes"
+    }
+}

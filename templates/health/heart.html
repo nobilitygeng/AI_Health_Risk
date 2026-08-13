@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Cek Jantung{% endblock %}
+{% block page_title %}Cek Kesehatan · Jantung{% endblock %}
+{% block nav_check %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/health-form.css') }}">{% endblock %}
+
+{% block content %}
+<a href="/health" class="text-muted small mb-3 d-inline-block"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+
+<div class="card-surface p-4 p-lg-5" style="max-width:760px;">
+  <div class="section-eyebrow">Jantung</div>
+  <h5 class="fw-bold mb-1">Form Pemeriksaan Risiko Jantung</h5>
+  <p class="text-muted small mb-4">Data klinis di bawah ini digunakan sesuai istilah medis standar (UCI Heart Disease).</p>
+
+  <div id="heartApiError" style="display:none;" class="mb-3"></div>
+
+  <form id="heartForm" novalidate>
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_age">Usia</label>
+        <input type="number" class="form-control" id="h_age" name="age" min="1" max="120" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req d-block">Jenis Kelamin</label>
+        <div class="btn-group w-100" role="group">
+          <input type="radio" class="btn-check" name="sex" id="h_sex_0" value="0" required>
+          <label class="btn btn-outline-secondary" for="h_sex_0">Perempuan</label>
+          <input type="radio" class="btn-check" name="sex" id="h_sex_1" value="1">
+          <label class="btn btn-outline-secondary" for="h_sex_1">Laki-laki</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_trestbps">Tekanan Darah Istirahat (mmHg)</label>
+        <input type="number" class="form-control" id="h_trestbps" name="trestbps" min="60" max="260" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_chol">Kolesterol Serum (mg/dl)</label>
+        <input type="number" class="form-control" id="h_chol" name="chol" min="80" max="700" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req d-block">Gula Darah Puasa &gt; 120 mg/dl?</label>
+        <div class="btn-group w-100" role="group">
+          <input type="radio" class="btn-check" name="fbs" id="h_fbs_0" value="0" required>
+          <label class="btn btn-outline-secondary" for="h_fbs_0">Tidak</label>
+          <input type="radio" class="btn-check" name="fbs" id="h_fbs_1" value="1">
+          <label class="btn btn-outline-secondary" for="h_fbs_1">Ya</label>
+        </div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_thalach">Detak Jantung Maksimum</label>
+        <input type="number" class="form-control" id="h_thalach" name="thalach" min="60" max="250" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req d-block">Angina Akibat Olahraga?</label>
+        <div class="btn-group w-100" role="group">
+          <input type="radio" class="btn-check" name="exang" id="h_exang_0" value="0" required>
+          <label class="btn btn-outline-secondary" for="h_exang_0">Tidak</label>
+          <input type="radio" class="btn-check" name="exang" id="h_exang_1" value="1">
+          <label class="btn btn-outline-secondary" for="h_exang_1">Ya</label>
+        </div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_oldpeak">ST Depression (oldpeak)</label>
+        <input type="number" step="0.1" class="form-control" id="h_oldpeak" name="oldpeak" min="0" max="10" required>
+        <div class="helper-text">Nilai dari hasil EKG latihan.</div>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_cp">Jenis Nyeri Dada (cp)</label>
+        <select class="form-select" id="h_cp" name="cp" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="0">Typical angina</option>
+          <option value="1">Atypical angina</option>
+          <option value="2">Non-anginal pain</option>
+          <option value="3">Asymptomatic</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_restecg">Hasil EKG Istirahat</label>
+        <select class="form-select" id="h_restecg" name="restecg" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="0">Normal</option>
+          <option value="1">ST-T abnormal</option>
+          <option value="2">Hipertrofi ventrikel kiri</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_slope">Kemiringan Segmen ST (slope)</label>
+        <select class="form-select" id="h_slope" name="slope" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="0">Upsloping</option>
+          <option value="1">Flat</option>
+          <option value="2">Downsloping</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_thal">Thalassemia (thal)</label>
+        <select class="form-select" id="h_thal" name="thal" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="0">Normal</option>
+          <option value="1">Fixed defect</option>
+          <option value="2">Reversible defect</option>
+          <option value="3">Tidak diketahui</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 field-group">
+        <label class="form-label form-label-req" for="h_ca">Jumlah Pembuluh Utama Terwarnai (ca)</label>
+        <select class="form-select" id="h_ca" name="ca" required>
+          <option value="" selected disabled>Pilih</option>
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">Tidak diketahui</option>
+        </select>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary-custom w-100 mt-2" id="heartSubmitBtn">
+      <i class="bi bi-magic me-1"></i> Prediksi Sekarang
+    </button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+<script>
+document.getElementById('heartForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const errBox = document.getElementById('heartApiError');
+  clearApiError(errBox);
+  if (!validateRequiredFields(form)) return;
+
+  const numericFields = ['age', 'sex', 'trestbps', 'chol', 'fbs', 'thalach', 'exang', 'oldpeak', 'cp', 'restecg', 'slope', 'thal', 'ca'];
+  const payload = collectFormData(form, numericFields);
+
+  const btn = document.getElementById('heartSubmitBtn');
+  setSubmitLoading(btn, true);
+  try {
+    const result = await postPrediction('/api/predict/heart', payload);
+    stashResult(result, 'Jantung');
+    window.location.href = '/result';
+  } catch (err) {
+    showApiError(errBox, err.message, 'Prediksi gagal diproses.');
+  } finally {
+    setSubmitLoading(btn, false);
+  }
+});
+</script>
+{% endblock %}

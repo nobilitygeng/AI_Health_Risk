@@ -1,0 +1,87 @@
+{
+  "model_name": "Random Forest (tuned)",
+  "model_type": "RandomForestClassifier",
+  "sklearn_version": "1.8.0",
+  "target": "target",
+  "features": [
+    "age",
+    "sex",
+    "trestbps",
+    "chol",
+    "fbs",
+    "thalach",
+    "exang",
+    "oldpeak",
+    "cp",
+    "restecg",
+    "slope",
+    "thal",
+    "ca"
+  ],
+  "numerical_features": [
+    "age",
+    "sex",
+    "trestbps",
+    "chol",
+    "fbs",
+    "thalach",
+    "exang",
+    "oldpeak"
+  ],
+  "categorical_features": [
+    "cp",
+    "restecg",
+    "slope",
+    "thal",
+    "ca"
+  ],
+  "dropped_features": [],
+  "duplicate_rows_removed": 1,
+  "accuracy": 0.819672131147541,
+  "precision": 0.7894736842105263,
+  "recall": 0.9090909090909091,
+  "f1_score": 0.8450704225352113,
+  "roc_auc": 0.9112554112554113,
+  "model_size_mb": 0.1408,
+  "best_parameters": {
+    "n_estimators": 150,
+    "min_samples_split": 10,
+    "min_samples_leaf": 4,
+    "max_features": "log2",
+    "max_depth": 10,
+    "class_weight": "balanced"
+  },
+  "random_state": 42,
+  "cv_results_summary": {
+    "Dummy": {
+      "roc_auc": 0.504014504014504,
+      "accuracy": 0.514625850340136,
+      "precision": 0.5466666666666666,
+      "recall": 0.6262108262108261,
+      "f1": 0.5837092731829574
+    },
+    "Logistic Regression": {
+      "roc_auc": 0.9087801087801088,
+      "accuracy": 0.838265306122449,
+      "precision": 0.8610112721417069,
+      "recall": 0.8393162393162393,
+      "f1": 0.848336792512437
+    },
+    "Random Forest (tuned)": {
+      "roc_auc": 0.9093369593369592,
+      "accuracy": 0.8341836734693878,
+      "precision": 0.8445181255526084,
+      "recall": 0.8549857549857549,
+      "f1": 0.8491391250259175
+    },
+    "HistGradientBoosting": {
+      "roc_auc": 0.8900543900543901,
+      "accuracy": 0.8260204081632654,
+      "precision": 0.8411930023998989,
+      "recall": 0.8398860398860398,
+      "f1": 0.8395588115588115
+    }
+  },
+  "production_ready": true,
+  "notes": "Dataset UCI Cleveland Heart Disease (303 baris, 1 duplikat dihapus sebelum split). Kolom cp, restecg, slope, thal, ca diperlakukan sebagai kategorikal nominal (OneHotEncoder); sex, fbs, exang sudah biner; age, trestbps, chol, thalach, oldpeak numerik kontinu."
+}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Daftar{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block shell %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <span class="brand-mark d-inline-flex" style="width:48px;height:48px;font-size:1.4rem;"><i class="bi bi-heart-pulse-fill"></i></span>
+      <h4 class="fw-bold mt-3 mb-1">Buat Akun Baru</h4>
+      <p class="text-muted small mb-0">Mulai pantau risiko kesehatanmu.</p>
+    </div>
+
+    <div id="registerError" style="display:none;" class="mb-3"></div>
+
+    <form id="registerForm" novalidate>
+      <div class="field-group">
+        <label class="form-label form-label-req" for="regUsername">Username</label>
+        <input type="text" class="form-control" id="regUsername" name="username" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="field-group">
+        <label class="form-label form-label-req" for="regEmail">Email</label>
+        <input type="email" class="form-control" id="regEmail" name="email" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="field-group">
+        <label class="form-label form-label-req" for="regPassword">Kata Sandi</label>
+        <input type="password" class="form-control" id="regPassword" name="password" minlength="8" required>
+        <div class="helper-text">Minimal 8 karakter.</div>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="field-group">
+        <label class="form-label form-label-req" for="regPasswordConfirm">Konfirmasi Kata Sandi</label>
+        <input type="password" class="form-control" id="regPasswordConfirm" name="password_confirm" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary-custom w-100 mt-2" id="registerSubmitBtn">Daftar</button>
+    </form>
+
+    <p class="text-center small text-muted mt-4 mb-0">
+      Sudah punya akun? <a href="/login" class="fw-semibold" style="color:var(--c-primary);">Masuk</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const errBox = document.getElementById('registerError');
+  clearApiError(errBox);
+  if (!validateRequiredFields(form)) return;
+
+  const pw = form.password.value;
+  const pwConfirm = form.password_confirm.value;
+  if (pw !== pwConfirm) {
+    setFieldError(form.password_confirm, 'Konfirmasi kata sandi tidak cocok.');
+    return;
+  }
+
+  const btn = document.getElementById('registerSubmitBtn');
+  setSubmitLoading(btn, true, 'Daftar');
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(collectFormData(form))
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.success === false) {
+      throw new Error(extractApiErrorMessage(body));
+    }
+    window.location.href = '/login';
+  } catch (err) {
+    showApiError(errBox, err.message, 'Pendaftaran gagal.');
+  } finally {
+    setSubmitLoading(btn, false, 'Daftar');
+  }
+});
+</script>
+{% endblock %}

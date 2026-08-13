@@ -1,0 +1,574 @@
+{% extends "base.html" %}
+{% block title %}Cek Hipertensi{% endblock %}
+{% block page_title %}Cek Kesehatan · Hipertensi{% endblock %}
+{% block nav_check %}active{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/health-form.css') }}">{% endblock %}
+
+{% block content %}
+<a href="/health" class="text-muted small mb-3 d-inline-block"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+
+<div class="card-surface p-4 p-lg-5">
+  <div class="section-eyebrow">Hipertensi</div>
+  <h5 class="fw-bold mb-1">Form Pemeriksaan Risiko Hipertensi</h5>
+  <!-- <p class="text-muted small mb-4">
+    Form ini cukup panjang (45 data), dibagi menjadi 9 bagian. Data Anda tersimpan sampai Anda mengirim form.
+    Catatan: form ini <strong>tidak</strong> meminta tekanan darah sistolik/diastolik langsung — nilai tersebut
+    tidak digunakan oleh model karena dapat langsung menentukan hasil (data leakage).
+  </p> -->
+
+  <div class="progress-bar-slim">
+    <div class="fill" id="progressFill" style="width:11%;"></div>
+  </div>
+
+  <div class="stepper-progress" id="stepperNav">
+    <div class="step-pill active" data-step="1"><span class="step-num">1</span>Data Pribadi</div>
+    <div class="step-pill" data-step="2"><span class="step-num">2</span>Sosial &amp; Demografi</div>
+    <div class="step-pill" data-step="3"><span class="step-num">3</span>Rokok &amp; Alkohol</div>
+    <div class="step-pill" data-step="4"><span class="step-num">4</span>Pola Makan</div>
+    <div class="step-pill" data-step="5"><span class="step-num">5</span>Aktivitas Fisik</div>
+    <div class="step-pill" data-step="6"><span class="step-num">6</span>Riwayat Kesehatan</div>
+    <div class="step-pill" data-step="7"><span class="step-num">7</span>Tidur &amp; Stres</div>
+    <div class="step-pill" data-step="8"><span class="step-num">8</span>Antropometri</div>
+    <div class="step-pill" data-step="9"><span class="step-num">9</span>Data Laboratorium</div>
+  </div>
+
+  <div id="htnApiError" style="display:none;" class="mb-3"></div>
+
+  <form id="htnForm" novalidate>
+
+    <!-- STEP 1 — Data Pribadi -->
+    <div class="form-step active" data-step="1">
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Age">Usia</label>
+          <input type="number" class="form-control" id="Age" name="Age" min="1" max="120" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Gender">Jenis Kelamin</label>
+          <select class="form-select" id="Gender" name="Gender" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="1">Laki-laki</option>
+            <option value="0">Perempuan</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 — Sosial & Demografi -->
+    <div class="form-step" data-step="2">
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="County">Kabupaten/Kota</label>
+          <input type="text" class="form-control" id="County" name="County" placeholder="cth. Banjarmasin" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Urban_Rural">Wilayah</label>
+          <select class="form-select" id="Urban_Rural" name="Urban_Rural" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Urban">Perkotaan</option>
+            <option value="Rural">Pedesaan</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Education">Pendidikan Terakhir</label>
+          <select class="form-select" id="Education" name="Education" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="None">Tidak sekolah</option>
+            <option value="Primary">SD</option>
+            <option value="Secondary">SMP/SMA</option>
+            <option value="Tertiary">Perguruan Tinggi</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Occupation">Pekerjaan</label>
+          <select class="form-select" id="Occupation" name="Occupation" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Unemployed">Tidak bekerja</option>
+            <option value="Student">Pelajar/Mahasiswa</option>
+            <option value="Farmer">Petani</option>
+            <option value="Laborer">Buruh</option>
+            <option value="Office">Karyawan Kantor</option>
+            <option value="Self-employed">Wiraswasta</option>
+            <option value="Retired">Pensiunan</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Income_Group">Kelompok Pendapatan</label>
+          <select class="form-select" id="Income_Group" name="Income_Group" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Low">Rendah</option>
+            <option value="Middle">Menengah</option>
+            <option value="High">Tinggi</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Marital_Status">Status Pernikahan</label>
+          <select class="form-select" id="Marital_Status" name="Marital_Status" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Single">Belum Menikah</option>
+            <option value="Married">Menikah</option>
+            <option value="Divorced">Cerai</option>
+            <option value="Widowed">Janda/Duda</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Household_Size">Jumlah Anggota Keluarga</label>
+          <input type="number" class="form-control" id="Household_Size" name="Household_Size" min="1" max="20" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 — Rokok & Alkohol -->
+    <div class="form-step" data-step="3">
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Smoking_Status">Status Merokok</label>
+          <select class="form-select" id="Smoking_Status" name="Smoking_Status" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Never">Tidak pernah</option>
+            <option value="Former">Mantan perokok</option>
+            <option value="Current">Perokok aktif</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Years_Smoked">Lama Merokok (tahun)</label>
+          <input type="number" class="form-control" id="Years_Smoked" name="Years_Smoked" min="0" max="80" required>
+          <div class="helper-text">Isi 0 jika tidak merokok.</div>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Alcohol_Status">Konsumsi Alkohol</label>
+          <select class="form-select" id="Alcohol_Status" name="Alcohol_Status" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Never">Tidak pernah</option>
+            <option value="Occasional">Kadang-kadang</option>
+            <option value="Regular">Rutin</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Alcohol_Type">Jenis Alkohol</label>
+          <select class="form-select" id="Alcohol_Type" name="Alcohol_Type" required>
+            <option value="None">Tidak ada</option>
+            <option value="Beer">Bir</option>
+            <option value="Wine">Anggur</option>
+            <option value="Spirits">Minuman Keras</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req d-block">Kebiasaan Minum Berlebihan (Binge)</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="Binge_Drinking" id="bd_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="bd_0">Tidak</label>
+            <input type="radio" class="btn-check" name="Binge_Drinking" id="bd_1" value="1">
+            <label class="btn btn-outline-secondary" for="bd_1">Ya</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 — Pola Makan -->
+    <div class="form-step" data-step="4">
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Fruit_Servings">Porsi Buah / hari</label>
+          <input type="number" class="form-control" id="Fruit_Servings" name="Fruit_Servings" min="0" max="20" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Veg_Servings">Porsi Sayur / hari</label>
+          <input type="number" class="form-control" id="Veg_Servings" name="Veg_Servings" min="0" max="20" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Salt_Usage">Penggunaan Garam</label>
+          <select class="form-select" id="Salt_Usage" name="Salt_Usage" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Low">Rendah</option>
+            <option value="Moderate">Sedang</option>
+            <option value="High">Tinggi</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Processed_Food_Freq">Frekuensi Makanan Olahan</label>
+          <select class="form-select" id="Processed_Food_Freq" name="Processed_Food_Freq" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Rarely">Jarang</option>
+            <option value="Sometimes">Kadang-kadang</option>
+            <option value="Often">Sering</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Oil_Type">Jenis Minyak Masak</label>
+          <select class="form-select" id="Oil_Type" name="Oil_Type" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Palm">Sawit</option>
+            <option value="Coconut">Kelapa</option>
+            <option value="Olive">Zaitun</option>
+            <option value="Other">Lainnya</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Sugar_Consumption">Konsumsi Gula</label>
+          <select class="form-select" id="Sugar_Consumption" name="Sugar_Consumption" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Low">Rendah</option>
+            <option value="Moderate">Sedang</option>
+            <option value="High">Tinggi</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 — Aktivitas Fisik -->
+    <div class="form-step" data-step="5">
+      <div class="row">
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Physical_Activity_Level">Tingkat Aktivitas Fisik</label>
+          <select class="form-select" id="Physical_Activity_Level" name="Physical_Activity_Level" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="Low">Rendah</option>
+            <option value="Moderate">Sedang</option>
+            <option value="High">Tinggi</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Sedentary_Time_Hrs">Waktu Duduk / hari (jam)</label>
+          <input type="number" step="0.5" class="form-control" id="Sedentary_Time_Hrs" name="Sedentary_Time_Hrs" min="0"
+            max="24" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req d-block">Jalan Kaki ke Tempat Kerja?</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="Walking_To_Work" id="wtw_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="wtw_0">Tidak</label>
+            <input type="radio" class="btn-check" name="Walking_To_Work" id="wtw_1" value="1">
+            <label class="btn btn-outline-secondary" for="wtw_1">Ya</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6 — Riwayat Kesehatan -->
+    <div class="form-step" data-step="6">
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req d-block">Riwayat Keluarga: Hipertensi</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="Family_History_HTN" id="fhh_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="fhh_0">Tidak</label>
+            <input type="radio" class="btn-check" name="Family_History_HTN" id="fhh_1" value="1">
+            <label class="btn btn-outline-secondary" for="fhh_1">Ya</label>
+          </div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req d-block">Riwayat Keluarga: Diabetes</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="Family_History_Diabetes" id="fhd_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="fhd_0">Tidak</label>
+            <input type="radio" class="btn-check" name="Family_History_Diabetes" id="fhd_1" value="1">
+            <label class="btn btn-outline-secondary" for="fhd_1">Ya</label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req d-block">Riwayat Pribadi: Diabetes</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="Personal_History_Diabetes" id="phd_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="phd_0">Tidak</label>
+            <input type="radio" class="btn-check" name="Personal_History_Diabetes" id="phd_1" value="1">
+            <label class="btn btn-outline-secondary" for="phd_1">Ya</label>
+          </div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req d-block">Riwayat Penyakit Jantung</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="History_Heart_Disease" id="hhd_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="hhd_0">Tidak</label>
+            <input type="radio" class="btn-check" name="History_Heart_Disease" id="hhd_1" value="1">
+            <label class="btn btn-outline-secondary" for="hhd_1">Ya</label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req d-block">Riwayat Stroke</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="History_Stroke" id="hs_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="hs_0">Tidak</label>
+            <input type="radio" class="btn-check" name="History_Stroke" id="hs_1" value="1">
+            <label class="btn btn-outline-secondary" for="hs_1">Ya</label>
+          </div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req d-block">Penyakit Ginjal</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="Kidney_Disease" id="kd_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="kd_0">Tidak</label>
+            <input type="radio" class="btn-check" name="Kidney_Disease" id="kd_1" value="1">
+            <label class="btn btn-outline-secondary" for="kd_1">Ya</label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req d-block">Riwayat Kolesterol Tinggi</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="High_Cholesterol_History" id="hch_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="hch_0">Tidak</label>
+            <input type="radio" class="btn-check" name="High_Cholesterol_History" id="hch_1" value="1">
+            <label class="btn btn-outline-secondary" for="hch_1">Ya</label>
+          </div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req d-block">Sedang Mengonsumsi Obat Rutin?</label>
+          <div class="btn-group w-100" role="group">
+            <input type="radio" class="btn-check" name="Current_Medication" id="cm_0" value="0" required>
+            <label class="btn btn-outline-secondary" for="cm_0">Tidak</label>
+            <input type="radio" class="btn-check" name="Current_Medication" id="cm_1" value="1">
+            <label class="btn btn-outline-secondary" for="cm_1">Ya</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 7 — Tidur & Stres -->
+    <div class="form-step" data-step="7">
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Sleep_Duration_Hrs">Durasi Tidur / hari (jam)</label>
+          <input type="number" step="0.5" class="form-control" id="Sleep_Duration_Hrs" name="Sleep_Duration_Hrs" min="0"
+            max="24" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Stress_Level">Tingkat Stres</label>
+          <select class="form-select" id="Stress_Level" name="Stress_Level" required>
+            <option value="" selected disabled>Pilih</option>
+            <option value="1">Sangat Rendah</option>
+            <option value="2">Rendah</option>
+            <option value="3">Sedang</option>
+            <option value="4">Tinggi</option>
+            <option value="5">Sangat Tinggi</option>
+          </select>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 8 — Antropometri -->
+    <div class="form-step" data-step="8">
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Weight_kg">Berat Badan (kg)</label>
+          <input type="number" step="0.1" class="form-control" id="Weight_kg" name="Weight_kg" min="20" max="300"
+            required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Height_cm">Tinggi Badan (cm)</label>
+          <input type="number" step="0.1" class="form-control" id="Height_cm" name="Height_cm" min="100" max="250"
+            required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="BMI_htn">BMI</label>
+          <input type="number" step="0.1" class="form-control" id="BMI_htn" name="BMI" min="10" max="80" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Heart_Rate_BPM">Detak Jantung Istirahat (bpm)</label>
+          <input type="number" class="form-control" id="Heart_Rate_BPM" name="Heart_Rate_BPM" min="30" max="220"
+            required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Waist_Circumference_cm">Lingkar Pinggang (cm)</label>
+          <input type="number" step="0.1" class="form-control" id="Waist_Circumference_cm" name="Waist_Circumference_cm"
+            min="30" max="200" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Hip_Circumference_cm">Lingkar Pinggul (cm)</label>
+          <input type="number" step="0.1" class="form-control" id="Hip_Circumference_cm" name="Hip_Circumference_cm"
+            min="30" max="200" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="W_H_Ratio">Rasio Pinggang-Pinggul</label>
+          <input type="number" step="0.01" class="form-control" id="W_H_Ratio" name="W_H_Ratio" min="0.3" max="2"
+            required>
+          <div class="helper-text">Lingkar Pinggang ÷ Lingkar Pinggul.</div>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 9 — Data Laboratorium -->
+    <div class="form-step" data-step="9">
+      <div class="row">
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Fasting_Blood_Sugar">Gula Darah Puasa (mg/dL)</label>
+          <input type="number" class="form-control" id="Fasting_Blood_Sugar" name="Fasting_Blood_Sugar" min="40"
+            max="500" required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-6 field-group">
+          <label class="form-label form-label-req" for="Total_Cholesterol">Kolesterol Total (mg/dL)</label>
+          <input type="number" class="form-control" id="Total_Cholesterol" name="Total_Cholesterol" min="80" max="500"
+            required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="HDL_Cholesterol">Kolesterol HDL (mg/dL)</label>
+          <input type="number" class="form-control" id="HDL_Cholesterol" name="HDL_Cholesterol" min="10" max="150"
+            required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="LDL_Cholesterol">Kolesterol LDL (mg/dL)</label>
+          <input type="number" class="form-control" id="LDL_Cholesterol" name="LDL_Cholesterol" min="10" max="300"
+            required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+        <div class="col-md-4 field-group">
+          <label class="form-label form-label-req" for="Triglycerides">Trigliserida (mg/dL)</label>
+          <input type="number" class="form-control" id="Triglycerides" name="Triglycerides" min="20" max="1000"
+            required>
+          <div class="invalid-feedback-custom"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+      <button type="button" class="btn btn-outline-secondary" id="prevStepBtn" style="visibility:hidden;">
+        <i class="bi bi-arrow-left me-1"></i> Sebelumnya
+      </button>
+      <button type="button" class="btn btn-primary-custom" id="nextStepBtn">
+        Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+      <button type="submit" class="btn btn-primary-custom" id="htnSubmitBtn" style="display:none;">
+        <i class="bi bi-magic me-1"></i> Prediksi Sekarang
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+<script>
+  const TOTAL_STEPS = 9;
+  let currentStep = 1;
+  const form = document.getElementById('htnForm');
+  const prevBtn = document.getElementById('prevStepBtn');
+  const nextBtn = document.getElementById('nextStepBtn');
+  const submitBtn = document.getElementById('htnSubmitBtn');
+  const progressFill = document.getElementById('progressFill');
+
+  function getStepEl(n) { return form.querySelector(`.form-step[data-step="${n}"]`); }
+  function getPillEl(n) { return document.querySelector(`.step-pill[data-step="${n}"]`); }
+
+  function validateStep(n) {
+    return validateRequiredFields(getStepEl(n));
+  }
+
+  function goToStep(n) {
+    getStepEl(currentStep).classList.remove('active');
+    getPillEl(currentStep).classList.remove('active');
+    if (n > currentStep) getPillEl(currentStep).classList.add('done');
+
+    currentStep = n;
+    getStepEl(currentStep).classList.add('active');
+    getPillEl(currentStep).classList.add('active');
+    getPillEl(currentStep).classList.remove('done');
+
+    progressFill.style.width = `${(currentStep / TOTAL_STEPS) * 100}%`;
+    prevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+    nextBtn.style.display = currentStep === TOTAL_STEPS ? 'none' : 'inline-block';
+    submitBtn.style.display = currentStep === TOTAL_STEPS ? 'inline-block' : 'none';
+    window.scrollTo({ top: form.offsetTop - 100, behavior: 'smooth' });
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (!validateStep(currentStep)) return;
+    if (currentStep < TOTAL_STEPS) goToStep(currentStep + 1);
+  });
+  prevBtn.addEventListener('click', () => {
+    if (currentStep > 1) goToStep(currentStep - 1);
+  });
+
+  // Allow clicking a pill only to revisit an already-completed step
+  document.querySelectorAll('.step-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const target = Number(pill.dataset.step);
+      if (target < currentStep) goToStep(target);
+    });
+  });
+
+  const numericFields = [
+    'Age', 'Gender', 'Household_Size', 'Years_Smoked', 'Binge_Drinking',
+    'Fruit_Servings', 'Veg_Servings', 'Sedentary_Time_Hrs', 'Walking_To_Work',
+    'Family_History_HTN', 'Family_History_Diabetes', 'Personal_History_Diabetes',
+    'History_Heart_Disease', 'History_Stroke', 'Kidney_Disease', 'High_Cholesterol_History',
+    'Current_Medication', 'Sleep_Duration_Hrs', 'Stress_Level', 'Weight_kg', 'Height_cm',
+    'BMI', 'Waist_Circumference_cm', 'Hip_Circumference_cm', 'W_H_Ratio', 'Heart_Rate_BPM',
+    'Fasting_Blood_Sugar', 'Total_Cholesterol', 'HDL_Cholesterol', 'LDL_Cholesterol', 'Triglycerides'
+  ];
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('htnApiError');
+    clearApiError(errBox);
+    if (!validateStep(TOTAL_STEPS)) return;
+
+    const payload = collectFormData(form, numericFields);
+
+    setSubmitLoading(submitBtn, true);
+    try {
+      const result = await postPrediction('/api/predict/hypertension', payload);
+      stashResult(result, 'Hipertensi');
+      window.location.href = '/result';
+    } catch (err) {
+      showApiError(errBox, err.message, 'Prediksi gagal diproses.');
+    } finally {
+      setSubmitLoading(submitBtn, false);
+    }
+  });
+</script>
+{% endblock %}

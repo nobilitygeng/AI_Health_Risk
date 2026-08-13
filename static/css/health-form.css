@@ -1,0 +1,44 @@
+/* Stepper (used for hypertension multi-step form) */
+.stepper-progress{
+  display:flex;align-items:center;gap:.4rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:1.5rem;
+}
+.stepper-progress::-webkit-scrollbar{height:4px;}
+.step-pill{
+  flex:1;min-width:110px;padding:.6rem .8rem;border-radius:var(--radius-sm);
+  background:var(--c-surface);border:1px solid var(--c-border);
+  font-size:.76rem;font-weight:600;color:var(--c-text-faint);
+  display:flex;align-items:center;gap:.45rem;white-space:nowrap;cursor:pointer;
+  transition:all .15s ease;
+}
+.step-pill .step-num{
+  width:20px;height:20px;border-radius:50%;background:var(--c-border);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0;
+}
+.step-pill.active{border-color:var(--c-primary);color:var(--c-primary);background:var(--c-primary-soft);}
+.step-pill.active .step-num{background:var(--c-primary);}
+.step-pill.done{color:var(--c-secondary);}
+.step-pill.done .step-num{background:var(--c-secondary);}
+
+.form-step{display:none;}
+.form-step.active{display:block;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.progress-bar-slim{height:6px;border-radius:999px;background:var(--c-border);overflow:hidden;margin-bottom:1.25rem;}
+.progress-bar-slim .fill{height:100%;background:linear-gradient(90deg,var(--c-primary),var(--c-secondary));transition:width .25s ease;}
+
+.field-group{margin-bottom:1.1rem;}
+
+/* Result page */
+.risk-gauge{
+  width:180px;height:180px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  margin:0 auto;position:relative;
+}
+.risk-gauge .gauge-value{font-size:2.1rem;font-weight:800;}
+.risk-gauge .gauge-label{font-size:.75rem;color:var(--c-text-muted);font-weight:600;}
+
+.recommendation-item{
+  display:flex;gap:.75rem;padding:.85rem 0;border-bottom:1px solid var(--c-border);
+}
+.recommendation-item:last-child{border-bottom:none;}
+.recommendation-item i{color:var(--c-secondary);font-size:1.05rem;margin-top:.15rem;}

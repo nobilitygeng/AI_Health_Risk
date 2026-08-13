@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Profil{% endblock %}
+{% block page_title %}Profil Saya{% endblock %}
+{% block nav_profile %}active{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card-surface p-4 text-center">
+      <div class="user-avatar mx-auto mb-3" style="width:72px;height:72px;font-size:1.8rem;">
+        <i class="bi bi-person-fill"></i>
+      </div>
+      <h6 class="fw-bold mb-0" id="profileName">–</h6>
+      <p class="text-muted small" id="profileEmail">–</p>
+      <div id="profileLoading" class="skeleton mx-auto" style="width:140px;height:16px;"></div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card-surface p-4 mb-3">
+      <h6 class="fw-bold mb-3">Informasi Akun</h6>
+      <div id="profileApiError" style="display:none;" class="mb-3"></div>
+      <form id="profileForm" novalidate>
+        <div class="row">
+          <div class="col-md-6 field-group">
+            <label class="form-label form-label-req" for="p_username">Username</label>
+            <input type="text" class="form-control" id="p_username" name="username" required>
+            <div class="invalid-feedback-custom"></div>
+          </div>
+          <div class="col-md-6 field-group">
+            <label class="form-label form-label-req" for="p_email">Email</label>
+            <input type="email" class="form-control" id="p_email" name="email" required>
+            <div class="invalid-feedback-custom"></div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary-custom" id="profileSubmitBtn">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+<script>
+async function loadProfile() {
+  const res = await fetch('/api/profile');
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.success === false) {
+    throw new Error(extractApiErrorMessage(body));
+  }
+  return body.user;
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const user = await loadProfile();
+    document.getElementById('profileName').textContent = user.username;
+    document.getElementById('profileEmail').textContent = user.email;
+    document.getElementById('profileLoading').style.display = 'none';
+
+    document.getElementById('p_username').value = user.username || '';
+    document.getElementById('p_email').value = user.email || '';
+  } catch (err) {
+    console.error(err);
+  }
+});
+
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const errBox = document.getElementById('profileApiError');
+  clearApiError(errBox);
+  if (!validateRequiredFields(form)) return;
+
+  const btn = document.getElementById('profileSubmitBtn');
+  setSubmitLoading(btn, true, 'Simpan Perubahan');
+  try {
+    const res = await fetch('/api/profile', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(collectFormData(form))
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.success === false) {
+      throw new Error(extractApiErrorMessage(body));
+    }
+    document.getElementById('profileName').textContent = body.user.username;
+    document.getElementById('profileEmail').textContent = body.user.email;
+  } catch (err) {
+    showApiError(errBox, err.message, 'Gagal menyimpan perubahan.');
+  } finally {
+    setSubmitLoading(btn, false, 'Simpan Perubahan');
+  }
+});
+</script>
+{% endblock %}

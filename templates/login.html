@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block shell %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <span class="brand-mark d-inline-flex" style="width:48px;height:48px;font-size:1.4rem;"><i class="bi bi-heart-pulse-fill"></i></span>
+      <h4 class="fw-bold mt-3 mb-1">Masuk ke AI Health Risk</h4>
+      <p class="text-muted small mb-0">Cek risiko kesehatanmu dalam hitungan detik.</p>
+    </div>
+
+    <div id="loginError" style="display:none;" class="mb-3"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="field-group">
+        <label class="form-label form-label-req" for="username">Username</label>
+        <input type="text" class="form-control" id="username" name="username" placeholder="username" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+      <div class="field-group">
+        <label class="form-label form-label-req" for="password">Kata Sandi</label>
+        <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+        <div class="invalid-feedback-custom"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary-custom w-100 mt-2" id="loginSubmitBtn">Masuk</button>
+    </form>
+
+    <p class="text-center small text-muted mt-4 mb-0">
+      Belum punya akun? <a href="/register" class="fw-semibold" style="color:var(--c-primary);">Daftar di sini</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const errBox = document.getElementById('loginError');
+  clearApiError(errBox);
+  if (!validateRequiredFields(form)) return;
+
+  const btn = document.getElementById('loginSubmitBtn');
+  setSubmitLoading(btn, true, 'Masuk');
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(collectFormData(form))
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.success === false) {
+      throw new Error(extractApiErrorMessage(body));
+    }
+    window.location.href = '/dashboard';
+  } catch (err) {
+    showApiError(errBox, err.message, 'Gagal masuk.');
+  } finally {
+    setSubmitLoading(btn, false, 'Masuk');
+  }
+});
+</script>
+{% endblock %}

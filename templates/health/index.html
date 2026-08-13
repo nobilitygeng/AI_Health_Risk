@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Cek Kesehatan{% endblock %}
+{% block page_title %}Cek Kesehatan{% endblock %}
+{% block nav_check %}active{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h5 class="fw-bold mb-1">Pilih Jenis Pemeriksaan</h5>
+  <p class="text-muted small mb-0">Setiap pemeriksaan memiliki form dan data yang berbeda sesuai model prediksi.</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-sm-6 col-lg-3">
+    <a href="/health/diabetes" class="disease-tile">
+      <div class="tile-icon" style="background:var(--c-primary-soft);color:var(--c-primary);"><i class="bi bi-droplet-half"></i></div>
+      <h6 class="fw-bold mb-1">Diabetes</h6>
+      <p class="text-muted small mb-0">Prediksi risiko diabetes dari kadar gula darah &amp; HbA1c.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <a href="/health/heart" class="disease-tile">
+      <div class="tile-icon" style="background:var(--c-danger-soft);color:var(--c-danger);"><i class="bi bi-heart-pulse"></i></div>
+      <h6 class="fw-bold mb-1">Jantung</h6>
+      <p class="text-muted small mb-0">Prediksi risiko penyakit jantung dari data klinis.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <a href="/health/obesity" class="disease-tile">
+      <div class="tile-icon" style="background:var(--c-secondary-soft);color:var(--c-secondary);"><i class="bi bi-person-arms-up"></i></div>
+      <h6 class="fw-bold mb-1">Obesitas</h6>
+      <p class="text-muted small mb-0">Klasifikasi kategori berat badan berdasarkan BMI.</p>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <a href="/health/hypertension" class="disease-tile">
+      <div class="tile-icon" style="background:var(--c-warning-soft);color:var(--c-warning);"><i class="bi bi-activity"></i></div>
+      <h6 class="fw-bold mb-1">Hipertensi</h6>
+      <p class="text-muted small mb-0">Pemeriksaan komprehensif — gaya hidup &amp; riwayat kesehatan.</p>
+    </a>
+  </div>
+</div>
+{% endblock %}

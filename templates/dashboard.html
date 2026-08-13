@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h5 class="fw-bold mb-1">Halo, {{ current_user.username if current_user.is_authenticated else 'Pengguna' }} 👋</h5>
+    <p class="text-muted small mb-0">Ini ringkasan kondisi kesehatanmu.</p>
+  </div>
+  <a href="/health" class="btn btn-primary-custom"><i class="bi bi-plus-lg me-1"></i> Cek Kesehatan Baru</a>
+</div>
+
+<!-- Stat cards -->
+<div class="row g-3 mb-4" id="statCards">
+  <div class="col-6 col-lg-3">
+    <div class="card-surface stat-card">
+      <div class="stat-icon" style="background:var(--c-primary-soft);color:var(--c-primary);"><i class="bi bi-clipboard2-pulse"></i></div>
+      <div class="stat-value" id="statTotal">–</div>
+      <div class="stat-label">Total Pemeriksaan</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-surface stat-card">
+      <div class="stat-icon" style="background:var(--c-secondary-soft);color:var(--c-secondary);"><i class="bi bi-shield-check"></i></div>
+      <div class="stat-value" id="statLow">–</div>
+      <div class="stat-label">Risiko Rendah</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-surface stat-card">
+      <div class="stat-icon" style="background:var(--c-warning-soft);color:var(--c-warning);"><i class="bi bi-exclamation-diamond"></i></div>
+      <div class="stat-value" id="statMedium">–</div>
+      <div class="stat-label">Risiko Sedang</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-surface stat-card">
+      <div class="stat-icon" style="background:var(--c-danger-soft);color:var(--c-danger);"><i class="bi bi-exclamation-triangle"></i></div>
+      <div class="stat-value" id="statHigh">–</div>
+      <div class="stat-label">Risiko Tinggi</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Chart + recent -->
+  <div class="col-lg-7">
+    <div class="card-surface p-4 mb-3">
+      <div class="section-eyebrow">Ringkasan Risiko</div>
+      <h6 class="fw-bold mb-3">Distribusi Hasil Pemeriksaan</h6>
+      <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+    </div>
+
+    <div class="card-surface p-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">Pemeriksaan Terbaru</h6>
+        <a href="/history" class="small fw-semibold" style="color:var(--c-primary);">Lihat semua</a>
+      </div>
+      <div id="recentList"></div>
+      <div id="recentEmpty" class="text-center text-muted py-4" style="display:none;">
+        <i class="bi bi-clipboard-x fs-3 d-block mb-2"></i>
+        Belum ada pemeriksaan. <a href="/health" style="color:var(--c-primary);">Mulai cek sekarang</a>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips -->
+  <div class="col-lg-5">
+    <div class="card-surface tips-card p-4">
+      <div class="section-eyebrow">Tips Kesehatan</div>
+      <h6 class="fw-bold mb-3">Untuk Hari Ini</h6>
+      <div id="tipsList"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Hasil Prediksi{% endblock %}
+{% block page_title %}Hasil Prediksi{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/health-form.css') }}">{% endblock %}
+
+{% block content %}
+<div id="resultLoading" class="text-center py-5">
+  <div class="skeleton mx-auto mb-3" style="width:180px;height:180px;border-radius:50%;"></div>
+  <div class="skeleton mx-auto" style="width:220px;height:20px;"></div>
+</div>
+
+<div id="resultContent" style="display:none;max-width:640px;margin:0 auto;">
+  <div class="card-surface p-4 p-lg-5 text-center mb-3">
+    <div class="section-eyebrow" id="resultDiseaseName">Pemeriksaan</div>
+    <div class="risk-gauge mb-3" id="riskGauge">
+      <div class="gauge-value" id="gaugeProbability">–</div>
+      <div class="gauge-label">Probabilitas</div>
+    </div>
+    <span class="badge-risk mb-2" id="riskBadge"><span class="dot"></span><span id="riskBadgeLabel"></span></span>
+    <h5 class="fw-bold mt-2 mb-0" id="resultLabel">–</h5>
+  </div>
+
+  <div class="card-surface p-4 mb-3" id="recommendationCard">
+    <h6 class="fw-bold mb-3"><i class="bi bi-clipboard2-check me-1"></i> Rekomendasi</h6>
+    <div id="recommendationList"></div>
+  </div>
+
+  <div id="consultBanner" class="alert-api-error mb-3" style="display:none;">
+    <i class="bi bi-hospital me-1"></i>
+    Hasil menunjukkan risiko tinggi. Sebaiknya pertimbangkan konsultasi dengan tenaga kesehatan.
+  </div>
+
+  <div class="disclaimer-box mb-4">
+    <i class="bi bi-info-circle me-1"></i>
+    Hasil ini merupakan informasi risiko berbasis model dan bukan diagnosis medis.
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="/health" class="btn btn-outline-secondary flex-fill">Cek Lainnya</a>
+    <a href="/history" class="btn btn-primary-custom flex-fill">Lihat Riwayat</a>
+  </div>
+</div>
+
+<div id="resultEmpty" class="text-center py-5" style="display:none;">
+  <i class="bi bi-emoji-frown fs-1 text-muted d-block mb-2"></i>
+  <p class="text-muted mb-3">Tidak ada hasil pemeriksaan untuk ditampilkan.</p>
+  <a href="/health" class="btn btn-primary-custom">Mulai Cek Kesehatan</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const RISK_META = {
+    low: { label: 'Risiko Rendah', color: '#14B8A6', bg: '#F0FDFA' },
+    medium: { label: 'Risiko Sedang', color: '#F59E0B', bg: '#FFFBEB' },
+    high: { label: 'Risiko Tinggi', color: '#EF4444', bg: '#FEF2F2' }
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const result = readStashedResult();
+    document.getElementById('resultLoading').style.display = 'none';
+
+    if (!result) {
+      document.getElementById('resultEmpty').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('resultContent').style.display = 'block';
+    document.getElementById('resultDiseaseName').textContent = `Pemeriksaan ${result.disease_display_name || result.disease}`;
+    document.getElementById('resultLabel').textContent = result.label;
+
+    const meta = RISK_META[result.risk_level] || RISK_META.low;
+    const gauge = document.getElementById('riskGauge');
+    const pct = Math.round((result.probability ?? 0) * 100);
+    gauge.style.background = `conic-gradient(${meta.color} ${pct}%, #E2E8F0 ${pct}%)`;
+    const inner = document.createElement('div');
+    document.getElementById('gaugeProbability').textContent = `${pct}%`;
+    document.getElementById('gaugeProbability').style.color = meta.color;
+
+    const badge = document.getElementById('riskBadge');
+    badge.classList.add(result.risk_level);
+    document.getElementById('riskBadgeLabel').textContent = meta.label;
+
+    const recList = document.getElementById('recommendationList');
+    const recs = result.recommendation || [];
+    if (recs.length === 0) {
+      document.getElementById('recommendationCard').style.display = 'none';
+    } else {
+      recList.innerHTML = recs.map(r => `
+      <div class="recommendation-item">
+        <i class="bi bi-check-circle-fill"></i>
+        <span class="small">${escapeHtml(r)}</span>
+      </div>`).join('');
+    }
+
+    if (result.risk_level === 'high') {
+      document.getElementById('consultBanner').style.display = 'block';
+    }
+  });
+</script>
+{% endblock %}

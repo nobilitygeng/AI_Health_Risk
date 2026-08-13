@@ -1,0 +1,120 @@
+{
+  "model_name": "obesity_category_random_forest",
+  "target": "ObesityCategory",
+  "task_type": "multiclass_classification",
+  "classes": [
+    "Normal weight",
+    "Obese",
+    "Overweight",
+    "Underweight"
+  ],
+  "label_mapping": {
+    "0": "Normal weight",
+    "1": "Obese",
+    "2": "Overweight",
+    "3": "Underweight"
+  },
+  "features": [
+    "Age",
+    "Gender",
+    "Height",
+    "Weight",
+    "BMI",
+    "PhysicalActivityLevel"
+  ],
+  "numerical_features": [
+    "Age",
+    "Height",
+    "Weight",
+    "BMI",
+    "PhysicalActivityLevel"
+  ],
+  "categorical_features": [
+    "Gender"
+  ],
+  "dropped_features": {},
+  "target_circularity_warning": "ObesityCategory is deterministically derived from BMI using WHO standard thresholds (Underweight<18.5, Normal 18.5-25, Overweight 25-30, Obese>=30), which matched 100% of labels in this dataset. BMI itself is computed exactly as Weight / (Height/100)^2. Including BMI (or Height+Weight together) means the model largely reconstructs this WHO formula rather than learning new risk patterns; Age/Gender/PhysicalActivityLevel alone carry almost no predictive signal for this target in this dataset (~0.27 accuracy vs ~0.37 majority baseline). This is documented transparently and is expected/typical for obesity-category tasks, unlike illegitimate label leakage.",
+  "model_type": "RandomForestClassifier (scikit-learn Pipeline: ColumnTransformer + RF), multiclass",
+  "train_size": 800,
+  "test_size": 200,
+  "accuracy": 0.995,
+  "precision_macro": 0.9958333333333333,
+  "recall_macro": 0.9966216216216216,
+  "f1_macro": 0.9961984793917567,
+  "precision_weighted": 0.9950833333333332,
+  "recall_weighted": 0.995,
+  "f1_weighted": 0.9950040016006403,
+  "confusion_matrix": {
+    "labels_order": [
+      "Underweight",
+      "Normal weight",
+      "Overweight",
+      "Obese"
+    ],
+    "matrix": [
+      [
+        29,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        73,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        59,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        38
+      ]
+    ]
+  },
+  "per_class_recall": {
+    "Underweight": 1.0,
+    "Normal weight": 0.9864864864864865,
+    "Overweight": 1.0,
+    "Obese": 1.0
+  },
+  "comparison_experiment_without_bmi": {
+    "features": [
+      "Age",
+      "Gender",
+      "Height",
+      "Weight",
+      "PhysicalActivityLevel"
+    ],
+    "accuracy": 0.92,
+    "f1_macro": 0.9233497199598895,
+    "recall_macro": 0.9122632776121041
+  },
+  "comparison_experiment_independent_only": {
+    "features": [
+      "Age",
+      "Gender",
+      "PhysicalActivityLevel"
+    ],
+    "accuracy": 0.26,
+    "f1_macro": 0.2569594547964113
+  },
+  "best_parameters": {
+    "classifier__n_estimators": 500,
+    "classifier__min_samples_split": 2,
+    "classifier__min_samples_leaf": 4,
+    "classifier__max_features": "log2",
+    "classifier__max_depth": null,
+    "classifier__class_weight": "balanced_subsample"
+  },
+  "cv_f1_macro": 0.9969330433806377,
+  "random_state": 42,
+  "sklearn_version": "1.8.0",
+  "disclaimer": "Model ini adalah alat klasifikasi kategori berat badan berbasis data statistik (mengikuti standar WHO BMI) dan TIDAK menggantikan penilaian medis profesional."
+}
